@@ -1,18 +1,144 @@
 ---
 title: "流程图"
+date: today
 format:
-  easy-paper-typst: default
+  easy-paper-typst: 
+    keep-typ: true
 ---
 
-## Introduction
+# Introduction
 
 *TODO* Create an example file that demonstrates the formatting and features of your format.
 
-## More Information
+# More Information
 
 You can learn more about creating custom Typst templates here: 
 
 <https://quarto.org/docs/prerelease/1.4/typst.html#custom-formats>
 
 
+```{r}
+library(tidyverse)
+library(survival)
+library(tidycmprsk)
+library(ggsurvfit)
+mgus2$etime <- ifelse(mgus2$pstat==0, mgus2$futime, mgus2$ptime)
+mgus2$event.type <- ifelse(mgus2$pstat==0, 2*mgus2$death, 1)
+mgus2$pcm <- ifelse(mgus2$event.type==1,1,0)
+mgus2$death <- ifelse(mgus2$event.type==2,1,0)
+mgus2$event <- ifelse(mgus2$event.type > 0,1,0)
+mgus2 <- mgus2%>%as_tibble()%>%
+  mutate(event.type = factor(event.type, levels = c(0, 1, 2), labels = c("Censor", "PCM", "Death")))
+set.seed(124)
+mgus2%>%sample_n(5)%>%select(-c(dxyr,hgb,creat,mspike))%>%tinytable::tt()
+```
 
+## 公式
+
+$$P(x\leq k)=\sum_i^k f(x)$$
+```{=typst}
+#import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
+#set text(size: 10pt, font: "Noto Serif")
+#set page("presentation-4-3")
+#set par(
+  first-line-indent: 0em,
+  spacing: 0.65em,
+)
+
+#diagram(
+  //debug:3,
+  node-shape:rect,
+  node-stroke: 1pt,
+  node((0,0), [Screened (N=...)]),
+  edge((0,0), (0,1), "-|>"),
+  node((0,1), [Randomized Enrollment (N=...)]),
+
+  // --- Top Exclusion Box ---
+  node((1.1, 0.4), align(left)[
+    Screening Failure (N=...) \
+ Reason： \
+    1.Reason 1 (n=...) \
+    2.Reason 2 (n=...) \
+    ...... \
+    Screened And Enrolled Failure (N=...) \
+ Reason： \
+    1.Reason 1 (n=...) \
+    2.Reason 2 (n=...)
+  ], inset: 6pt),
+  edge((0, 0.4), (1.1, 0.4), "-|>"),
+
+  // --- Branching Logic ---
+  edge((0, 1), (0, 1.4), "-"),
+  edge((0, 1.4), (-0.7, 1.4), (-0.7, 2), "-|>"), // Branch Left
+  edge((0, 1.4), (0.7, 1.4), (0.7, 2), "-|>"),  // Branch Right
+
+  // --- Left Column (Group A) ---
+  node((-0.7, 2), [Fasting and Post-high-fat Meal \ (N=...)]),
+  edge((-0.7, 2), (-0.7, 3), "-|>"),
+  node((-0.7, 3), [Administered \ (N=...)]),
+  edge((-0.7, 3), (-0.7, 4.5), "-|>"),
+  node((-0.7, 4.5), [Completion (N=...)]),
+  
+  // Left Withdrawal
+  node((-1.8, 3.7), align(left)[
+    Early Withdrawal \ (N=...) \
+ Reason： \
+    1.Reason 1 (n=...) \
+    2.Reason 2 (n=...)
+  ], inset: 5pt),
+  edge((-0.7, 3.7), (-1.8, 3.7), "-|>"),
+
+  // --- Right Column (Group B) ---
+  node((0.7, 2), [Post-high-fat Meal and Fasting \ (N=...)]),
+  edge((0.7, 2), (0.7, 3), "-|>"),
+  node((0.7, 3), [Administered \ (N=...)]),
+  edge((0.7, 3), (0.7, 4.5), "-|>"),
+  node((0.7, 4.5), [Completion (N=...)]),
+  
+  // Right Withdrawal
+  node((1.8, 3.7), align(left)[
+    Early Withdrawal \ (N=...) \
+ Reason： \
+    1.Reason 1 (n=...) \
+    2.Reason 2 (n=...)
+  ], inset: 5pt),
+  edge((0.7, 3.7), (1.8, 3.7), "-|>"),
+)
+
+
+
+#diagram(
+  node-shape:rect,
+  node-stroke: 1pt, 
+node((0, 0), [Screened ($N=...$)]),
+  node((0, 1.5), [Enrolled ($N=...$)]),
+  node((0, 3), [Administered ($N=...$)]),
+  node((0, 4.5), [Completion ($N=...$)]),
+  
+  // Vertical Edges
+  edge((0, 0), (0, 1.5), "-|>"),
+  edge((0, 1.5), (0, 3), "-|>"),
+  edge((0, 3), (0, 4.5), "-|>"),
+  
+  // Right Side (Tighter positioning)
+  // Branch 1
+  edge((0, 0.6), (1.8, 0.6),  "-|>"), 
+  node((1.8, 0.75), align(left)[
+    Screening Failure ($N=...$)\
+    Reason:\
+    1.Reason 1 ($n=...$)\
+    2.Reason 2 ($n=...$)\
+    ......\
+    Screened And Enrolled Failure ($n=...$)
+  ]),
+
+  // Branch 2
+  edge((0, 3.6), (1.8, 3.6), "-|>"),
+  node((1.8, 3.75), align(left)[
+    Early Withdrawal ($N=...$)\
+    Reason:\
+    1.Reason 1 ($n=...$)\
+    2.Reason 2 ($n=...$)
+  ]),
+)
+```

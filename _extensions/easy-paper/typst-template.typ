@@ -47,7 +47,7 @@
   title-font: (font.en_serif, font.zh_hei),
   author-font: (font.en_sans_serif, font.zh_shusong),
   body-font: (font.en_serif, font.zh_shusong),
-  heading-font: (font.en_serif, font.zh_zhongsong),
+  heading-font: (font.en_serif, font.zh_shusong),
   caption-font: (font.en_serif, font.zh_kai),
   header-font: (font.en_serif, font.zh_kai),
   strong-font: (font.en_serif, font.zh_hei),
@@ -205,7 +205,7 @@
   if headings.len() == 0 {
     return
   }
-  let level = counter(heading.where(level: 1)).display("一")
+  let level = counter(heading.where(level: 1)).display("1")
   let heading = level + h(config.small-space) + headings.last().body
   header-style(heading, config)
 }
@@ -217,7 +217,7 @@
     return
   }
   let count = counter(heading.where(level: 1)).get().first() + 1
-  let level = numbering("一", count)
+  let level = numbering("1", count)
   let heading = level + h(config.small-space) + headings.first().body
   header-style(heading, config)
 }
@@ -291,7 +291,7 @@
   show table: three-line-table.with(config: config)
 
   // 文档设置
-  set document(author: author, title: title, date: date, keywords: keywords)
+  // set document(author: author, title: title, date: date, keywords: keywords)
 
   // 页面设置
   set page(
@@ -349,7 +349,7 @@
   show heading.where(level: 1): it => {
     set align(center)
     set text(config.title1-size)
-    set heading(numbering: "一")
+    set heading(numbering: "1")
     it
   }
   show heading.where(level: 2): set text(config.title2-size)
